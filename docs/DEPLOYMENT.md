@@ -2,7 +2,7 @@
 
 ## Assumptions
 
-Apache 2.4 compatible CGI, domain root, HTTPS configured by the host, and
+Apache 2.4.57+ compatible CGI (BNE rewrite flag), domain root, HTTPS configured by the host, and
 the entire repo located outside the public directory except public/ itself.
 Use Apache config when available; .htaccess is for limited shared hosting.
 LiteSpeed hosting should be verified for equivalent directives and PATH_INFO.
@@ -37,8 +37,15 @@ stacks, does not execute CGI without an appropriate CGI gateway.
    v6.0.0 file and adds a small CGI-specific block. [Review the supplied H5BP
    directives](https://github.com/h5bp/server-configs-apache) and possible
    host restrictions, including mod_setenvif, mod_expires, mod_filter, security
-   headers and symlink options. /status is explicitly routed; arbitrary URLs
-   get server 404. Verify this in staging, not merely via CGI environment tests.
+   headers and symlink options. GET/HEAD requests for /index.cgi and
+   /index.cgi/<route> redirect to the equivalent pretty URL; non-GET/HEAD
+   requests do not receive this CGI canonicalization redirect. / and all
+   non-file, non-directory application routes map internally to index.cgi
+   with PATH_INFO, preserving query strings and methods. The app returns
+   404 for unknown routes. Static assets, error pages, well-known resources
+   and standalone CGI scripts bypass application routing. Only trusted
+   .pl, .plx and .cgi files are CGI executables; do not permit script uploads
+   in public/. Verify this in staging, not merely via CGI environment tests.
 3. Verify actual interpreter version and executable path. The checked-in CGI
    uses portable `#!/usr/bin/env perl`. Many hosts require an absolute CGI
    interpreter; if your HostArmada account specifically supplies
@@ -71,6 +78,8 @@ Use the real HTTPS site URL of your staging domain:
 BASE=https://example.org  # replace with YOUR staging domain
 curl -i "$BASE/"
 curl -i "$BASE/status"
+curl -I "$BASE/index.cgi"
+curl -I "$BASE/index.cgi/status?example=1"
 curl -i -H 'HX-Request: true' "$BASE/status"
 curl -I "$BASE/status"
 curl -i -X POST "$BASE/status"
@@ -81,12 +90,18 @@ curl -i "$BASE/conf/app.json"
 curl -i "$BASE/.git/config"
 ```
 
-Expected: full HTML, full HTML, fragment HTML, headers only, 405 + Allow,
-404, CSS, robots text, and last two paths 403/404. Never test against a
+Expected: full HTML, full HTML, 301 to /, 301 to /status?example=1,
+fragment HTML, headers only, 405 + Allow, 404, CSS, robots text, and last
+two paths 403/404. Never test against a
 random third-party service; example.org is illustrative only.
 Check actual HTTP status even when custom ErrorDocument is used. Validate
-root DirectoryIndex, /status rewrite and `/index.cgi/status` directly;
-if PATH_INFO is not passed correctly, fix host routing before publishing.
+root DirectoryIndex, /status internal rewrite and the canonical redirect
+from `/index.cgi/status`. Query strings must survive, and pretty POSTs must
+reach the app without method-changing CGI canonicalization redirects when
+using the canonical HTTPS hostname. Verify 403/404 for missing/static
+script paths as appropriate, and CGI execution for any intentionally
+public .pl/.plx/.cgi script. If PATH_INFO is not passed correctly or a
+rewrite flag is unsupported, fix host routing before publishing.
 The static public/assets and public/errors pages must not launch Perl.
 Make sure unsupported file types never serve source.
 Check CDN, CSP, error handling, keyboard navigation and JavaScript-disabled

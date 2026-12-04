@@ -31,7 +31,7 @@ Derived projects replace project facts in CONTEXT.md, not these engineering rule
 
 ## Required Perl style
 
-New modules, .cgi/.pl files, tests and first-party Perl tools start immediately
+New modules, .cgi/.pl/.plx files, tests and first-party Perl tools start immediately
 after the package declaration/shebang with:
 
 ```perl

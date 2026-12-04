@@ -30,10 +30,13 @@ App bootstrap is not Mojito; install a real framework only by project decision.
    Expected: HTTP 200 CGI headers and full HTML for the first command;
    a short HTML fragment for the second.
 
-4. For browser use, configure Apache 2.4 or a CGI-compatible host with
+4. For browser use, configure Apache 2.4.57+ or a compatible CGI host with
    DocumentRoot pointing to the absolute `public/` directory. Make the
    CGI executable and visit the configured site. See [deployment](docs/DEPLOYMENT.md).
-   Root and /status are the working reference routes. Static resources bypass Perl.
+   Root and /status are the working reference routes. Other pretty URLs are
+   dispatched through index.cgi; GET/HEAD requests explicitly containing
+   /index.cgi redirect to the equivalent clean URL. Static resources bypass
+   Perl, and trusted .pl, .plx and .cgi scripts are executable as CGI.
 
    ```sh
    chmod 755 public/index.cgi script/verify.pl script/build-css

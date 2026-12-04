@@ -26,7 +26,7 @@ find(
             return unless -f $path && !-l $path;
             return if $path =~ m{\Alib/Mojito[^/]*(?:/|\z)};
 
-            if ($path =~ /\.(?:pm|pl|cgi|t)\z/) {
+            if ($path =~ /\.(?:pm|pl|plx|cgi|t)\z/) {
                 push @sources, $path;
                 return;
             }

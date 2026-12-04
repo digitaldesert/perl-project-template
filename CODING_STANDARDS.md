@@ -172,7 +172,7 @@ perltidy -pro=.perltidyrc -b -bext='/' lib/App/Web.pm
 perltidy -pro=.perltidyrc -st lib/App/Web.pm | diff -u lib/App/Web.pm -
 ```
 
-Run on explicit, confirmed first-party Perl files, including .pm/.pl/.cgi/.t
+Run on explicit, confirmed first-party Perl files, including .pm/.pl/.plx/.cgi/.t
 and Perl extensionless tools. Keep formatter backups out of source.
 If tool/version mishandles signatures or alters semantics, stop and report.
 Use BEGIN/END UNTIDY markers only for a small documented exception. Protect

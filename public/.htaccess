@@ -1290,3 +1290,86 @@ FileETag None
 #     RewriteCond %{REQUEST_FILENAME} !-f
 #     RewriteRule ^(.+)\.(\w+)\.(avifs?|bmp|css|cur|gif|ico|jpe?g|jxl|m?js|a?png|svgz?|webp|webmanifest)$ $1.$3 [L]
 # </IfModule>
+
+# ----------------------------------------------------------------------
+# | Perl CGI application adapter                                       |
+# ----------------------------------------------------------------------
+# DocumentRoot must point to public/, not the project root.
+# Requires CGI support (mod_cgi or mod_cgid), mod_mime, mod_dir, mod_rewrite,
+# mod_authz_core and the appropriate AllowOverride permissions.
+# The CGI interpreter is selected by each executable script's shebang.
+# Only deploy trusted CGI scripts; never permit uploads to executable paths.
+
+Options -Indexes +ExecCGI
+DirectoryIndex disabled
+DirectoryIndex index.cgi
+AcceptPathInfo On
+
+AddHandler cgi-script .pl .plx .cgi
+
+# Refuse CGI handler extensions in multi-extension filenames (e.g. x.cgi.jpg).
+<FilesMatch "(?i)\.(?:pl|plx|cgi)\.">
+    Require all denied
+</FilesMatch>
+
+RewriteEngine On
+
+# Keep static assets, error pages and well-known resources non-executable.
+RewriteRule ^(?:assets|errors|\.well-known)/.*\.(?:pl|plx|cgi)(?:[./]|$) - [F,L,NC]
+
+# Canonical pretty URLs: redirect only explicit browser GET/HEAD requests.
+# THE_REQUEST is the original, unmodified request line; internal rewrites
+# to index.cgi must not trigger these redirects. The capture excludes raw
+# URL delimiters/backslashes and cannot start with a slash. Keep the query.
+# /index.cgi             -> /
+# /index.cgi/status      -> /status
+# /index.cgi/status?a=1  -> /status?a=1
+RewriteCond %{REQUEST_METHOD} ^(?:GET|HEAD)$
+RewriteCond %{THE_REQUEST} "\s/+index\.cgi(?:/+([A-Za-z0-9._~!$&'()*+,;=:@%-][A-Za-z0-9._~!$&'()*+,;=:@%/-]*))?/*(?:[?\s])"
+RewriteRule ^index\.cgi(?:/.*)?$ /%1 [R=301,L,NE]
+
+# The root uses the front controller with no PATH_INFO. Direct invocation
+# (including non-GET/HEAD methods) and rewritten CGI requests execute normally.
+RewriteRule ^$ index.cgi [END]
+RewriteRule ^index\.cgi(?:/|$) - [L]
+
+# Do not send static namespaces (even missing files) through the application.
+# Permit only non-hidden resource paths within the reserved .well-known prefix.
+RewriteRule ^\.well-known(?:/[^./][^/]*)*/?$ - [L]
+RewriteRule "(^|/)\." - [F,L]
+RewriteRule ^(?:assets|errors)(?:/|$) - [L,NC]
+
+# Real files and directories are served directly. Standalone Perl script
+# URLs, including PATH_INFO, are handled as CGI rather than application routes.
+RewriteRule \.(?:pl|plx|cgi)(?:/|$) - [L,NC]
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# All other URLs are application routes: /account/settings internally maps
+# to index.cgi/account/settings, with the original query string and method.
+# Escape decoded backreferences except path separators (Apache 2.4.57+);
+# END avoids reprocessing this .htaccess; DPI discards stale PATH_INFO.
+RewriteRule ^(.+)$ index.cgi/$1 [B,BNP,BNE=/,END,DPI]
+
+ErrorDocument 400 /errors/4xx.html
+ErrorDocument 403 /errors/4xx.html
+ErrorDocument 405 /errors/4xx.html
+ErrorDocument 502 /errors/5xx.html
+ErrorDocument 503 /errors/5xx.html
+ErrorDocument 504 /errors/5xx.html
+
+# Defense in depth for misplaced private files. Do not deploy them here.
+# .pl, .plx and .cgi are intentionally CGI executables, not denied source.
+<FilesMatch "(?i)\.(?:pm|t|sql|sqlite3?|ini|log|pem|key|env|md|bak)$">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_headers.c>
+    # CGI sends its own mode-dependent CSP and no-store headers.
+    <FilesMatch "\.html$">
+        Header always set Content-Security-Policy "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
+        Header always set X-Robots-Tag "noindex, nofollow"
+        Header always set Cache-Control "no-store"
+    </FilesMatch>
+</IfModule>

@@ -47,8 +47,9 @@ dependency was added.
   formatter profile remains unchanged. Formatting and critic checks were
   not run; run them with signature-compatible development tooling.
 - Apache/LiteSpeed is unavailable here: the user's H5BP v6.0.0 .htaccess was
-  retained with an appended CGI/error/private-file block, not runtime
-  validated. Check module and override support, HTTPS/non-www redirects,
+  retained with an appended CGI/error/private-file block, now including
+  canonical index.cgi redirects, generic pretty URLs, .pl/.plx/.cgi
+  handling and static namespace exclusions (not HTTP-runtime validated). Check module and override support, HTTPS/non-www redirects,
   trusted Host values, ACME/proxy behavior, failing CGI, cache expiry and
   actual HTTP headers on the intended host.
 - Tailwind standalone compiler, real browser CDN/SRI/CSP/HTMX behavior,
