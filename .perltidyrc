@@ -1,8 +1,75 @@
-# Standard Perl formatting: four spaces, no tabs, 100 columns.
--i=4
--ci=4
--l=100
--pt=2
--bt=2
--sbt=2
--bbt=2
+########################################################################
+# .perltidyrc -- wide / spacious / readable Perl
+# Conservative configuration using Perl::Tidy 20160302-era switches.
+# The Perl::Tidy version is independent of Perl 5.26.3.
+#
+# No per-operator old-breakpoint preservation is configured.
+# Deliberate "or die" line breaks cannot be guaranteed by this profile.
+########################################################################
+
+# Indentation and width
+--indent-columns=4
+--continuation-indentation=4
+--maximum-line-length=400
+--notabs
+--noline-up-parentheses
+--closing-token-indentation=0
+--converge
+
+# Comfortable spaces; compact function-name/parenthesis adjacency
+--paren-tightness=1
+--square-bracket-tightness=1
+--brace-tightness=1
+--block-brace-tightness=0
+--space-after-keyword="if elsif unless while until for foreach"
+--nospace-function-paren
+
+# Code blocks and else/elsif
+--opening-brace-always-on-right
+--nocuddled-else
+
+# Avoid compressing multiline containers and closing braces
+--nostack-opening-tokens
+--nostack-closing-tokens
+--nostack-closing-block-brace
+
+# Make use of the wide limit and preserve deliberate ternary layout
+--nobreak-at-old-comma-breakpoints
+--nobreak-at-old-logical-breakpoints
+--comma-arrow-breakpoints=2
+--break-at-old-ternary-breakpoints
+--break-at-old-keyword-breakpoints
+
+# Blank lines / visual separation
+--keep-old-blank-lines=1
+--maximum-consecutive-blank-lines=1
+--blanks-before-blocks
+--long-block-line-count=2
+--blank-lines-before-subs=1
+--blank-lines-before-packages=1
+--blanks-before-comments
+
+# Comments and indentation
+--indent-block-comments
+--indent-spaced-block-comments
+--nooutdent-long-comments
+--nooutdent-long-quotes
+--minimum-space-to-comment=4
+--noclosing-side-comments
+
+# Default one-statement-per-line behavior; normal whitespace cleanup
+--nokeep-interior-semicolons
+--add-semicolons
+--delete-semicolons
+--add-whitespace
+--delete-old-whitespace
+--trim-qw
+--trim-pod
+
+# Protect exceptional formatting manually with the following markers:
+#   ## BEGIN UNTIDY
+#   ... code that must keep its exact physical line breaks ...
+#   ## END UNTIDY
+--format-skipping
+--format-skipping-begin="## BEGIN UNTIDY"
+--format-skipping-end="## END UNTIDY"

@@ -1,5 +1,0 @@
-/* Optional standalone compiler input; not a public resource or authored app style. */
-@import "tailwindcss" source(none);
-@source "../templates";
-@source "../public/assets/js";
-@source "../public/errors";
