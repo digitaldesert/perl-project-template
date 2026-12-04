@@ -1,13 +1,65 @@
 /* One source of truth for application tokens; works with CDN or compiled CSS. */
 :root {
-  color-scheme: light;
-  --app-surface: #f8fafc;
-  --app-ink: #172033;
-  --app-muted: #475569;
-  --app-accent: #075985;
-  --app-border: #cbd5e1;
-  --app-success: #166534;
-  --app-success-bg: #f0fdf4;
-  --app-focus: #0369a1;
-  --app-font: system-ui, -apple-system, "Segoe UI", sans-serif;
+    color-scheme: light;
+    --app-surface: #f8fafc;
+    --app-ink: #172033;
+    --app-muted: #475569;
+    --app-accent: #075985;
+    --app-border: #cbd5e1;
+    --app-success: #166534;
+    --app-success-bg: #f0fdf4;
+    --app-focus: #0369a1;
+    --app-font: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+/* Accessible shared base rules; Tailwind supplies most layout utilities. */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: var(--app-font);
+    color: var(--app-ink);
+    background: var(--app-surface);
+    line-height: 1.55;
+}
+
+:focus-visible {
+    outline: 3px solid var(--app-focus);
+    outline-offset: 3px;
+}
+
+.skip-link {
+    position: absolute;
+    transform: translateY(-200%);
+    padding: 0.75rem 1rem;
+    background: white;
+    z-index: 10;
+}
+
+.skip-link:focus {
+    transform: translateY(0);
+}
+
+.error-page {
+    max-width: 42rem;
+    margin: 12vh auto;
+    padding: 1.5rem;
+}
+
+.error-page a {
+    color: var(--app-accent);
+}
+
+@media print {
+    .skip-link,
+    nav {
+        display: none;
+    }
+
+    body {
+        background: white;
+        color: black;
+    }
 }

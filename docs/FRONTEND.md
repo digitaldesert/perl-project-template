@@ -9,8 +9,8 @@ CSS reset systems.
 
 - Tailwind browser 4.3.0: templates/partials/tailwind-cdn.html.
 - HTMX 2.0.11: templates/layouts/base.html, pinned with official SHA-384 SRI.
-- Theme: public/assets/css/theme.css (normal CSS variables, works in either
-  mode). Local shared styles: public/assets/css/app.css.
+- One authored public/assets/css/app.css: comment-separated :root theme tokens
+  and shared styles, usable in either asset mode. No separate theme.css or root assets/.
 - Custom JS: public/assets/js/app.js.
 - Private page fragments: templates/partials, metadata: templates/seo.
 
@@ -42,15 +42,15 @@ or npm is needed.)
 
 ```sh
 tailwindcss --help
-./scripts/build-css
+./script/build-css
 test -s public/assets/css/tailwind.css
 ```
 
-The compiler input is assets/css/tailwind.css, scanning private templates,
+The private compiler input is script/tailwind.css, scanning private templates,
 public JS and static error pages. Complete utility names must occur as
 literal strings so the compiler discovers them. If adding source locations,
 update @source paths and recompile. Generated CSS can be committed for
-an SFTP-only host; never hand-edit it. Update theme.css rather than
+an SFTP-only host; never hand-edit it. Update the :root section of app.css rather than
 duplicating tokens in compiler input. Set asset_mode to static and verify.
 The CGI then emits the local CSS link and tightens style-src to 'self'.
 Only compiled CSS, not tooling, is deployed to production.
@@ -60,6 +60,16 @@ include its license, place under public/assets/vendor, update the layout
 URL and CSP, and test. Do not use an unpinned latest URL.
 CDN availability, privacy, CSP and supply-chain review remain important
 even with a pinned version.
+
+## Rendering and formatting
+
+Follow CODING_STANDARDS.md: four-space HTML/.tx/CSS, two-space JS/JSON,
+no generic formatter over TTerse, preserve escaping, IDs, inputs, layout
+and event bindings. The starter is static .html composition. Derived
+projects with Text::Xslate use the approved actual TTerse configuration
+(.tx, {% and %} delimiters), common layout/header/footer and escaped values.
+Verify the real renderer and route contracts rather than assuming Mojito is
+installed. Keep CSS tokens and shared rules in app.css and JS in app.js.
 
 ## References
 

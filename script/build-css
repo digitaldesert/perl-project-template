@@ -5,4 +5,4 @@ if ! command -v tailwindcss >/dev/null 2>&1; then
     printf '%s\n' 'Install the standalone Tailwind CLI (see docs/FRONTEND.md).' >&2
     exit 1
 fi
-tailwindcss -i assets/css/tailwind.css -o public/assets/css/tailwind.css --minify
+tailwindcss -i script/tailwind.css -o public/assets/css/tailwind.css --minify

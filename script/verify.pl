@@ -1,8 +1,9 @@
 #!/usr/bin/env perl
 
-use 5.026003;
-use strict;
+use 5.26.3;
 use warnings;
+use feature 'signatures';
+no warnings 'experimental::signatures';
 
 use FindBin;
 use File::Find qw(find);
@@ -13,14 +14,37 @@ my @sources;
 find(
     {
         no_chdir => 1,
-        wanted   => sub {
-            push @sources, $File::Find::name
-                if -f $_ && /\.(?:pm|pl|cgi|t)\z/;
+        # File::Find localizes $_; ignore possible callback arguments.
+        wanted => sub (@) {
+            my $path = $File::Find::name;
+            if (-d $path && ($path =~ m{\Alib/Mojito[^/]*(?:/|\z)}
+                    || $path =~ m{(?:\A|/)(?:vendor|generated|fixtures)(?:/|\z)}
+                    || $path eq 'public/assets')) {
+                $File::Find::prune = 1;
+                return;
+            }
+            return unless -f $path && !-l $path;
+            return if $path =~ m{\Alib/Mojito[^/]*(?:/|\z)};
+
+            if ($path =~ /\.(?:pm|pl|cgi|t)\z/) {
+                push @sources, $path;
+                return;
+            }
+
+            # Identify extensionless Perl tools by shebang, never execute
+            # unknown files to determine their language.
+            return unless $path =~ m{\Ascript/} && $path !~ m{(?:\A|/)[^/]*\.};
+            open my $handle, '<:raw', $path or die "Cannot read $path: $!";
+            my $line = <$handle> // '';
+            close $handle or die "Cannot close $path: $!";
+            push @sources, $path
+                if $line =~ m{\A\#!\s*(?:/\S*/env\s+(?:-S\s+)?)?(?:/\S*/)?perl(?:ml)?(?:\s|\z)};
         },
     },
-    'lib', 'public', 'scripts', 't',
+    qw(lib public script t),
 );
 
+# Compile only the trusted, classified checkout. BEGIN/use execute at compile time.
 for my $file (sort @sources) {
     system($^X, '-Ilib', '-c', $file) == 0
         or die "Compilation failed: $file\n";

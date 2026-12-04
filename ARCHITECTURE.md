@@ -13,8 +13,9 @@ a production domain. Introduce those via scoped architecture decisions.
 
 1. Apache serves known static assets directly. Root uses DirectoryIndex;
    /status is internally rewritten to index.cgi/status with PATH_INFO.
-2. index.cgi locates the repository via FindBin; loads non-secret config
-   once and creates one App::Web per invocation.
+2. index.cgi locates the repository via FindBin and creates App with explicit
+   home and environment. App::run loads non-secret JSON config once and creates
+   one App::Web per invocation. The environment is recorded, not an INI selector.
 3. App::Web::dispatch takes a small explicit request hash (method, path,
    hx_request). It validates the method, matches an explicit route and selects
    a trusted template or error page.
@@ -22,7 +23,7 @@ a production domain. Introduce those via scoped architecture decisions.
    selected content. HTMX status bypasses the layout. No request input is
    interpolated. App::Files handles trusted file reads.
 5. App::Web::emit sends the status, headers and body once (no body for HEAD).
-   The entrypoint catches dispatch/config errors before emitting headers;
+   App::run catches dispatch/config errors before emitting headers;
    App::Web::failure uses an independent generic error page and logs only a
    generic message.
 6. CGI process exits. There is no mutable cross-request state. Apache can
@@ -30,7 +31,7 @@ a production domain. Introduce those via scoped architecture decisions.
 
 ### Dependency direction
 
-`public/index.cgi → App::Config / App::Web → App::Files → core I/O`
+`public/index.cgi → App → App::Config / App::Web → App::Files → core I/O`
 
 Templates and assets are views, not business-logic or access-control layers.
 When domain features arrive, a route/controller should own HTTP concerns,
@@ -48,6 +49,11 @@ deployment friction. App::Files is a small core I/O adapter; it may adopt
 Path::Tiny behind the existing interface with approval. A dynamic web
 feature should adopt the project's preferred proven request parser, router
 and escaping template engine rather than extending this static renderer.
+Where selected, Mojito and Text::Xslate TTerse with {% %} delimiters and .tx
+templates follow the actual framework configuration and dispatch contract;
+this seed has no bundled Mojito or Xslate and never guesses their APIs.
+Protected framework code stays outside ordinary first-party edits. See
+CODING_STANDARDS.md and docs/PERL_PERFORMANCE.md.
 
 ### Configuration and deployment
 
@@ -69,6 +75,10 @@ immutable SQL ledger. SQLite is only the working reference migration dialect;
 choose a database per production project. No schema work during HTTP
 requests. Error content is public and dependency-free, with local CSS and no
 internal details. Use 4xx for request issues, 5xx for unexpected failures.
+Only public/assets/ contains browser-accessible application assets. One authored
+app.css owns shared styles and tokens; generated Tailwind CSS is separate output.
+The supplied H5BP v6 Apache config is preserved with a small CGI-specific block;
+review its redirects, static-cache lifetime and module availability on the host.
 Cache policies distinguish HTML/HTMX from static assets. Staging starts
 non-indexable; robots is not access control.
 
@@ -79,12 +89,11 @@ See the complete [file map](docs/FILE_MAP.md). Key boundaries:
 | Location | Responsibility |
 | --- | --- |
 | public/ | Sole DocumentRoot; CGI, web assets, static errors, discovery files |
-| lib/App/ | Perl application modules with stable namespace |
+| lib/App.pm, lib/App/ | Thin application adapter, Perl modules with single-word hierarchical namespaces |
 | conf/ | Non-secret tracked config; ignored local secrets when implemented |
 | database/ | Migration ledger and ignored data directory |
 | templates/ | Private layout, full views, reusable fragments, page metadata |
-| assets/ | Optional standalone Tailwind compiler source |
-| scripts/ | Local executable maintenance/verification tools |
+| script/ | Local executable maintenance/verification tools and optional private Tailwind compiler input |
 | t/ | Deterministic Perl tests |
 | docs/ | Engineering, deployment, SEO/GEO and review guides |
 | root Markdown/config | AI instructions, project choices, quality gates |

@@ -2,7 +2,7 @@
 
 Tailwind is the default utility system. No component JS framework. Preserve
 visual consistency by starting new pages with templates/layouts/base.html and
-using local tokens from public/assets/css/theme.css.
+using local tokens from public/assets/css/app.css (the :root token section).
 
 | Token | Purpose |
 | --- | --- |
@@ -22,8 +22,11 @@ variables work with the browser CDN and standalone compiler alike.
 Use rounded-lg/rounded-xl, consistent spacing, content width max-w-4xl on
 the starter, and full-width mobile-first layout. Extend the theme deliberately.
 Use semantic headings, landmarks, real anchors/forms and visible labels.
-Do not rely on color alone for state. Verify contrast and focus. Keep local
-app.css limited to shared styles (skip links, focus, printing, error pages).
+Do not rely on color alone for state. Verify contrast and focus. Keep the single authored app.css organized into commented token and shared-style
+sections (skip links, focus, printing, error pages); no page-specific stylesheets.
+Four-space CSS and HTML/template indentation; preserve the existing design.
+Do not add a second root assets tree or separate theme stylesheet. Compiled
+Tailwind CSS is generated output, not another authored stylesheet.
 No inline CSS, excessive arbitrary classes, unnecessary animations or
 parallel utility frameworks.
 

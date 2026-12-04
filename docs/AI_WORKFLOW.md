@@ -15,6 +15,9 @@ AGENTS.md is naturally discovered by OpenCode and Codex. CONTEXT.md is loaded
 explicitly by OpenCode. Codex and other agents are instructed to read it.
 Keep these two concise because they are repeatedly injected. Detailed
 architecture and domain rules live in other documents and are read on demand.
+Before Perl changes load CODING_STANDARDS.md and docs/PERL_PERFORMANCE.md;
+Level 1 performance, signatures, comments and namespace rules are binding.
+Do not substitute a lightweight model's preferred style or drop tests.
 PROGRESS.md is the short durable ledger, not a chat transcript.
 
 ## Free-model budget and selection
@@ -88,9 +91,12 @@ authorized provider for confidential work.
 ```text
 Independently review the current implementation against AGENTS.md,
 CONTEXT.md, relevant architecture/coding standards, and the stated task.
-Read PROGRESS.md and the focused git diff. Check Perl 5.26.3 compatibility,
-correctness, architecture boundaries, security, tests and scope.
-Run perl scripts/verify.pl and other relevant available checks. List findings
+Read PROGRESS.md and the focused git diff. Check Perl 5.26.3-compatible signatures/preamble, mandatory function comments,
+single-word namespace/path correspondence, exact .perltidyrc, Level 1/Level 2
+performance and CGI dependency/XS policy, correctness, ownership/identity,
+security, tests, architecture boundaries, and scope. Preserve protected
+framework modules and inspect actual caller/route/template contracts.
+Run perl script/verify.pl and other relevant available checks. List findings
 by severity and concrete file/line. Do not trust prior claimed results.
 Fix confirmed issues narrowly if authorized, add regression tests, rerun
 checks, and report skipped checks and remaining risks. Do not push/deploy.

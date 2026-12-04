@@ -4,6 +4,7 @@
 document.addEventListener("htmx:responseError", reportRequestFailure);
 document.addEventListener("htmx:sendError", reportRequestFailure);
 
+// Display a safe, recoverable status message for the demo target only.
 function reportRequestFailure(event) {
   const target = event.detail && event.detail.target;
   if (!(target instanceof HTMLElement) || target.id !== "status-result") {

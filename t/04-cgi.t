@@ -1,14 +1,15 @@
-use 5.026003;
-use strict;
+use 5.26.3;
 use warnings;
+use feature 'signatures';
+no warnings 'experimental::signatures';
 
 use Test::More;
 use FindBin;
 
 my $script = "$FindBin::Bin/../public/index.cgi";
 
-sub request {
-    my ($method, $path, $hx) = @_;
+# Execute a fresh CGI process with isolated request headers and collect its output.
+sub request ($method, $path, $hx) {
 
     local $ENV{REQUEST_METHOD} = $method;
     local $ENV{PATH_INFO} = $path;

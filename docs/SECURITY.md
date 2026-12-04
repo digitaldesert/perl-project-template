@@ -14,7 +14,10 @@ Apply new controls before introducing their associated capabilities.
 | Config | Non-secret tracked JSON, fail closed | Explicit secret injection, rotation and access management |
 | AI | Local rules, model provider policy, ignored secret paths | Confirm privacy, separate sanitized worktree, scoped access |
 
-Use HTTPS everywhere for live data. Prefer a strict CSP, allowlist
+Use HTTPS everywhere for live data. The supplied H5BP configuration contains
+active HTTPS/non-www redirects based on HTTP_HOST; restrict accepted hosts and
+verify proxy/TLS and ACME behavior before use. Test static cache lifetimes,
+CGI headers and host filesystem boundaries separately. Prefer a strict CSP, allowlist
 precise script origins and SRI/hash/nonce as appropriate. The Tailwind
 browser compiler requires development-only inline styles; use static CSS
 to remove the exception. HTMX remains external unless you self-host
@@ -30,7 +33,11 @@ other approved algorithm. Do not implement cryptography yourself.
 Protect state-changing methods (including HTMX), rate-limit and test
 negative paths. For uploads, validate content and size, generate server
 filenames, keep outside public/, check authorization, serve safely.
+Resolve the authenticated user server-side and include ownership constraints in
+every tenant-sensitive read/write, including private image and HTMX routes.
+Use a vetted CSPRNG for tokens, never rand; CSRF applies even to logout.
 Handle secrets with explicit injection, not tracked config or public files.
+Do not commit private INI, database, session, upload or log contents.
 
 Do not rely on robots.txt, CSS hiding, HTMX header, client JS or .gitignore
 as authorization. Do not log query strings or bodies containing secrets.

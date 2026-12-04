@@ -1,11 +1,12 @@
 package App::Files;
 
-use 5.026003;
-use strict;
+use 5.26.3;
 use warnings;
+use feature 'signatures';
+no warnings 'experimental::signatures';
 
-sub read_bytes {
-    my ($class, $path) = @_;
+# Read a trusted, small project file as bytes; throw on I/O failure.
+sub read_bytes ($class, $path) {
 
     open my $handle, '<:raw', $path or die "Cannot read required project file: $!";
     local $/;

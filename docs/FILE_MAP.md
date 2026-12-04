@@ -21,12 +21,12 @@ is served by the web server.
 | README.md | Installation and project use |
 | opencode.json | OpenCode V2 default, instructions, permissions and commands |
 | cpanfile | Minimum Perl version and optional development dependencies |
-| assets/css/tailwind.css | Optional standalone Tailwind compiler input |
 | conf/app.json | Tracked nonsecret asset-mode setting |
 | conf/README.md | Config loading and future secret injection contract |
 | database/README.md | Database folder and migration policy |
 | database/data/.gitkeep | Track an otherwise ignored empty runtime data folder |
 | database/migrations/001_create_schema_migrations.sql | SQLite ledger migration |
+| lib/App.pm | Thin core-only application lifecycle adapter |
 | lib/App/Config.pm | JSON config validation |
 | lib/App/Files.pm | Trusted core-only file reads |
 | lib/App/Web.pm | Request dispatch, static layout composition and CGI output |
@@ -34,10 +34,10 @@ is served by the web server.
 | public/index.cgi | Minimal CGI front controller |
 | public/robots.txt | Safe starter crawl policy |
 | public/humans.txt | Truthful starter technology information |
-| public/favicon.ico | Original small icon |
-| public/favicon.svg | Scalable icon |
-| public/assets/css/theme.css | Local design tokens |
-| public/assets/css/app.css | Shared, accessible base styles |
+| public/favicon.ico | Supplied favicon |
+| public/icon.svg | Supplied scalable icon |
+| public/icon.png | Supplied PNG icon |
+| public/assets/css/app.css | Single authored stylesheet: theme tokens and shared accessible base styles |
 | public/assets/js/app.js | Delegated HTMX error recovery |
 | public/errors/4xx.html | Static generic client-error page |
 | public/errors/404.html | Static not-found page |
@@ -51,14 +51,17 @@ is served by the web server.
 | templates/partials/tailwind-static.html | Local compiled CSS link |
 | templates/seo/home.html | Landing-page metadata |
 | templates/seo/status.html | Status-page metadata |
-| scripts/build-css | Optional standalone production CSS executable |
-| scripts/verify.pl | Perl syntax and full test verification |
+| script/build-css | Optional standalone production CSS executable |
+| script/tailwind.css | Private compiler input (no root assets/ tree) |
+| script/verify.pl | Perl syntax and full test verification |
 | t/00-load.t | Module load tests |
 | t/01-web.t | Request dispatch, response and security tests |
 | t/02-config.t | Configuration validity and failure tests |
 | t/03-public.t | Public layout and private boundary checks |
 | t/04-cgi.t | Real CGI child-process smoke tests |
+| t/05-conventions.t | Starter preamble, namespace, asset and config regression checks |
 | docs/AI_WORKFLOW.md | Free-model strategy and independent Codex handoff |
+| docs/PERL_PERFORMANCE.md | Level 1/2 optimization and CGI dependency policy |
 | docs/DATABASE.md | Migration, SQL and storage conventions |
 | docs/DEPLOYMENT.md | Apache/shared-hosting installation and smoke tests |
 | docs/FRONTEND.md | CDN, standalone compiler, HTMX and CSP approach |
@@ -72,6 +75,6 @@ is served by the web server.
 | docs/examples/sitemap.xml | Non-deployed reserved-domain sitemap example |
 
 The optional generated public/assets/css/tailwind.css is not bundled; it is
-created only by scripts/build-css for static mode. There are intentionally
+created only by script/build-css for static mode. There are intentionally
 no package.json, npm lock, node_modules, framework-specific dependencies,
 live config or database files.

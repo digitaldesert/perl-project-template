@@ -31,3 +31,11 @@ cover_db/
 .vscode/
 .opencode/cache/
 # Keep compiled Tailwind CSS tracked when preparing a static-CSS release.
+
+# Private environment-specific configuration and framework runtime storage
+conf/*.ini
+!conf/*.example.ini
+storage/
+database/*.db
+database/*.db-*
+__MACOSX/

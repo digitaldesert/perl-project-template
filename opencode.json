@@ -119,6 +119,61 @@
       "action": "read",
       "resource": "*.key",
       "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "lib/Mojito*",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "conf/*.ini",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "conf/*.example.ini",
+      "effect": "allow"
+    },
+    {
+      "action": "read",
+      "resource": "storage/*",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "*.sqlite",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "*.sqlite3",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "*.sqlite-wal",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "*.sqlite-shm",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "*.sqlite3-wal",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "*.sqlite3-shm",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "database/*.db*",
+      "effect": "deny"
     }
   ],
   "policies": [
@@ -146,7 +201,7 @@
     },
     "verify": {
       "description": "Run local verification and review the current diff",
-      "template": "Read QA_CHECKLIST.md, run perl scripts/verify.pl, inspect the current diff, report exact failures and tests not run. Do not expand scope or push. $ARGUMENTS",
+      "template": "Read QA_CHECKLIST.md, CODING_STANDARDS.md and the relevant docs/PERL_PERFORMANCE.md rules. Run perl script/verify.pl, inspect the current diff, report exact failures and tests not run. Do not expand scope or push. $ARGUMENTS",
       "subagent": false
     },
     "handoff": {

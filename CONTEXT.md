@@ -1,21 +1,44 @@
 # Persistent project context
 
-- Project: reusable Perl CGI web application starter; generic namespace App.
-- Runtime floor: Perl 5.26.3; target Apache 2.4/shared hosting, one CGI process
-  per request, Linux deployment and local Unix development.
-- Application contract: GET/HEAD / and /status. Ordinary requests receive
-  complete HTML; HTMX /status receives a fragment; other methods return 405.
-- Core-only bootstrap; approved future CPAN choices are project decisions.
-- Source layout: lib/App, conf, templates, database/migrations, scripts, t,
-  docs. Only public/ is served. Root-mounted site by default.
-- UI: HTML5 Boilerplate principles, Tailwind 4 browser CDN in development,
-  HTMX 2 CDN, local theme.css/app.css/app.js. No Node installation. Optional
-  standalone Tailwind CSS compilation for production.
-- Initial state is intentionally non-indexable and read-only. No authentication,
-  database connection, sessions, external services or business domain yet.
-- OpenCode V2: Flint 40B Free default, OpenCode provider only, no speculative
-  fallback. Save quota via scoped work and durable checkpoints; Codex reviews
-  important diffs independently.
-- Binding rules: AGENTS.md; architecture: ARCHITECTURE.md; coding details:
-  CODING_STANDARDS.md; handoff: PROGRESS.md; quality gate: QA_CHECKLIST.md.
-- Verification: `perl scripts/verify.pl`. No build required for CDN mode.
+Living technical map, not another rules file. Read AGENTS.md and inspect
+actual source before editing; update this file only when verified project
+facts or critical product, deployment, schema or URL contracts change.
+
+- Identity: generic reusable Perl CGI starter; application namespace App.
+  Core-only App.pm is the lifecycle adapter, not Mojito. No product-specific
+  business workflow, authentication, sessions or live database yet.
+- Runtime floor: Perl 5.26.3; fresh-process Apache 2.4/LiteSpeed-compatible CGI,
+  site at domain root, Linux shared hosting and Unix/macOS development.
+  Portable checked-in public/index.cgi shebang; derived projects record their
+  exact host interpreter (e.g. /usr/bin/perlml if mandated) and environment.
+- Current request path: public/index.cgi → App::new/run → App::Config and
+  App::Web → App::Files → one response. GET/HEAD / and /status; explicit HX
+  request receives a status fragment. Other methods return 405.
+- Configuration: private tracked conf/app.json has non-secret asset_mode;
+  App records explicit environment label, not separate INI config. No hidden
+  local overrides. Database migration 001 is optional SQLite example only.
+- Directory contract: lib/App.pm and lib/App/, conf/, database/migrations/,
+  templates/, script/, t/, docs/ outside the sole public/ DocumentRoot.
+  All public assets under public/assets/; no root assets directory.
+- Frontend: supplied H5BP Apache v6 config plus CGI adapter; HTML5 static
+  private templates, Tailwind browser CDN, HTMX CDN, single authored app.css
+  with theme variables and app.js. No Node/npm. Optional standalone compiler
+  input script/tailwind.css produces public/assets/css/tailwind.css.
+- Derived dynamic application preference (not installed here): actual approved
+  framework and Text::Xslate TTerse .tx, {% %} if configured, shared layouts,
+  real route/dispatch behavior. Do not infer Mojito APIs or edit its internals.
+- Starter remains read-only and intentionally non-indexable. Real privacy
+  requires access control; stage/host checks and release approval before launch.
+- Binding rules: AGENTS.md; Perl signatures/formatting/naming/comments/SQL/web
+  examples: CODING_STANDARDS.md; CGI performance: docs/PERL_PERFORMANCE.md;
+  architecture: ARCHITECTURE.md; progress: PROGRESS.md; QA: QA_CHECKLIST.md.
+- OpenCode V2 project defaults retained (Flint free, OpenCode provider only);
+  use scoped work, /checkpoint, /resume, /verify and /handoff; independent
+  Codex review separately. Protect live secrets and data.
+- Verification: `perl script/verify.pl` on trusted source; see docs/VALIDATION.md.
+
+When creating a real project, record its mission/non-goals, namespace,
+approved dependency stack, actual CGI name/shebang/environment, routing,
+template syntax, database dialect/ownership/entity identity and migration
+process, security/access policy, brand/design, business invariants and
+verified test baseline. Do not import another project's business rules.

@@ -1,40 +1,46 @@
 # Progress ledger
 
-## Current objective
+## Objective
 
-Reusable Perl 5.26.3+ CGI application template ready to use as a Git
-repository seed; no product-specific application is assumed.
+Reusable Perl 5.26.3+ CGI project template, regenerated from the user's
+updated template.v1 ZIP and anonymized reusable engineering conventions
+from a mature Perl application. No product-specific business domain.
 
-## Decisions
+## Accepted decisions
 
-- Core-only working CGI bootstrap; fixed routes and static trusted templates.
-- No Node/npm, Tailwind browser CDN plus optional standalone production CSS,
-  HTMX pinned CDN, local theme and custom JS.
-- HTML5 Boilerplate-inspired HTML and Apache settings, public error pages,
-  privacy-safe staging discovery files, SEO/GEO docs and examples.
-- OpenCode V2 local configuration, default Flint free, provider OpenCode only,
-  scoped work, no automatic model switching, independent Codex review.
-- SQLite reference migration is not applied during CGI or installed on host.
+- Single-word hierarchical module namespaces, 5.26.3 signatures and exact
+  preamble, mandatory comments/POD, preserve the supplied .perltidyrc.
+- Level 1 performance mandatory, Level 2 conditional, no deeper manual
+  tuning without approval; CGI-aware core/XS dependency policy.
+- Preserve singular script/ and one authored app.css, no root assets/,
+  supplied icon files and H5BP config. No Node/npm. Optional private compiler
+  input under script/, output under public/assets/css/.
+- Core-only App adapter supports the user's updated CGI constructor/run
+  pattern; no invented Mojito dependency. A derived project records actual
+  framework, deployment interpreter and TTerse renderer configuration.
+- Stable database identity and ownership, atomic/idempotent writes, SQL
+  formatting and immutable ordered migrations; no product-specific schema.
+- Retain OpenCode provider/default model and checkpoint/verification workflow;
+  Codex independent review by actual user instruction.
 
 ## Completed
 
-- Starter repository, instructions, standards, deployment and review docs.
-- GET/HEAD and HTMX status vertical slice, error pages, config validation,
-  local assets, baseline schema migration and Perl test harness.
+- Generalized engineering and performance rules, canonical code examples,
+  frontend/database/deployment/security and verification contracts.
+- Corrected missing App.pm, script path, missing asset references and compiler
+  source; added CGI-specific directives to supplied H5BP configuration.
+- Updated first-party starter source to required preamble, signatures and
+  function comments; tests exercise the actual bootstrap and asset contract.
 
 ## Verification
 
-See docs/VALIDATION.md for the recorded packaging checks and their limits.
-No production host, real customer data, external services or paid AI used.
+See docs/VALIDATION.md for packaging tests and limits. No live data, production
+host, dependency upgrades or remote Git operations were used.
 
-## Next task when creating a project from this template
+## Next task in a derived project
 
-Decide actual application goals, name, deployment host, domain and first
-vertical slice; record changes in CONTEXT.md and ARCHITECTURE.md. Run the
-verification script on your target Perl and stage under Apache CGI. Keep the
-starter non-indexable until a release review.
-
-For every checkpoint, update objective, completed/active work, affected file
-paths, accepted decisions, exact test commands/results, blockers and one
-concrete next action. Remove superseded session notes; keep this file short
-(under 200 lines).
+Define the actual mission, product name/namespace, framework/RDBMS/dependencies,
+deployment host, authentication, data identity, business invariants and first
+vertical slice. Update CONTEXT.md/ARCHITECTURE.md with verified choices.
+Run checks with target Perl and actual host. Save concise task/objective,
+changed files, tests, decisions, blockers and one next action at milestones.

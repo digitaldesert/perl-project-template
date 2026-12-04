@@ -1,90 +1,166 @@
-# Project agent contract
+# AGENTS.md — Perl project engineering contract
 
-Applies to every human and AI contributor (OpenCode, Codex and other agents).
-Treat this as the binding engineering contract, not a suggestion. Follow the
-user's explicit task first; surface conflicting requirements rather than
-silently redesigning the project.
+These are binding working rules for OpenCode, Codex and human contributors.
+Read CONTEXT.md and inspect the actual checkout before editing. The starter
+is a general Perl application, not a product-specific or installed Mojito framework.
+Derived projects replace project facts in CONTEXT.md, not these engineering rules.
 
-## Start here
+## Precedence and scope
 
-- The minimum runtime is **Perl 5.26.3**, not the developer workstation's Perl.
-- Read `CONTEXT.md` and `PROGRESS.md` before substantive work. Read
-  `ARCHITECTURE.md` and the relevant section of `CODING_STANDARDS.md` before
-  changing their domains. Inspect nearby code/tests before designing.
-- Use `git status --short` and a focused diff. Preserve unrelated user changes.
-- For a nontrivial task state objective, scope, acceptance criteria, affected
-  files and implementation order. Make one coherent vertical slice at a time.
-- Modify only what the task needs. No surprise dependencies, renames,
-  architecture changes, mass formatting, scope expansion or speculative features.
-- Ask only for material product decisions or irreversible operations; resolve
-  small local choices using existing conventions.
+- The user's explicit task and validated project requirements take precedence
+  over general preferences. The Perl 5.26.3 floor, approved signature policy,
+  exact .perltidyrc, function comments, namespace policy, Level 1 performance
+  requirements, CGI dependency policy, repository boundaries and honest testing
+  are mandatory. Narrowly document any approved exception.
+- Write only within the current project. Preserve unrelated work and actual user
+  changes. Never modify, rename or format protected framework modules (including
+  lib/Mojito* when present), vendor/generated files, third-party dependencies,
+  external symlink targets, sibling repositories or live data. Read framework
+  interfaces when necessary. Do not commit/push/tag/deploy, upgrade production
+  dependencies or run destructive migrations without authorization.
+- Start with git status, the defined objective, a focused diff and relevant code,
+  tests and docs. For inventory/audits use NUL-safe
+  `git ls-files -z --cached --others --exclude-standard`; inspect relevant
+  ignored first-party source too. Classify by extension, shebang, package and
+  documented invocation (including extensionless script/ tools). Do not execute
+  unknown candidates: perl -c executes BEGIN blocks and use statements.
+- For nontrivial work state acceptance criteria, scope, affected files and
+  implementation order. Work in complete vertical slices; don't redesign,
+  mass-format or rename unrelated code. Investigate and test actual APIs;
+  never invent framework commands, templates or behavior.
 
-## Non-negotiable Perl rules
+## Required Perl style
 
-- Each module starts with `package App::Domain::Role;`, then
-  `use 5.026003; use strict; use warnings;` on separate lines. Scripts and tests
-  use the same pragmas without a package. Each module ends in `1;` plus POD.
-- Package paths match namespace exactly (e.g. App::Auth::Routes maps to
-  lib/App/Auth/Routes.pm). PascalCase namespace segments, snake_case methods
-  and variables, uppercase named constants. Four spaces; no tabs; 100 columns
-  target. Use the project .perltidyrc rather than personal formatting styles.
-- No signatures, postfix deref syntax beyond what 5.26 supports, experimental
-  features, smartmatch, or post-5.26 core APIs. Check module minimum versions.
-- Prefer straightforward lexical variables, small subroutines, explicit
-  arguments and returns, clear error contracts, core or small proven modules.
-  Use one OO convention (ordinary constructor and lexical hashref) until a
-  project architecture decision changes it. Do not mix Moo, Moose, Class::Tiny
-  and other systems casually.
-- Prefer Path::Tiny for new application file operations if approved and
-  available; existing App::Files is a documented core-only bootstrap exception.
-  Three-argument open with lexical handles, no shell interpolation.
-- Business rules belong under lib/, not CGI entrypoints, HTML, JS or SQL
-  construction. Keep input, service, persistence and rendering concerns apart.
-- No production secrets, real customer data or private code in logs, fixtures,
-  prompts, Git, public/ or unapproved AI services.
+New modules, .cgi/.pl files, tests and first-party Perl tools start immediately
+after the package declaration/shebang with:
 
-## Web and data rules
+```perl
+use 5.26.3;
+use warnings;
+use feature 'signatures';
+no warnings 'experimental::signatures';
+```
 
-- Only `public/` is DocumentRoot. Keep lib, conf, templates, database,
-  scripts, docs, tests, and Git outside. Do not put uploads beside executables.
-- Apache/LiteSpeed CGI is the reference: request-local state, minimal startup,
-  static assets bypass Perl. Parse each request once; one response emitter.
-  Use explicit route allowlists, no user-controlled module/file dispatch.
-- HTML-first, HTMX progressive enhancement, vanilla JS in
-  public/assets/js/app.js, Tailwind utilities, shared CSS tokens in theme.css.
-  No Node/npm requirement, no React/Vue/jQuery, no inline JS/event handlers.
-  CDN mode is an explicitly requested development option; production uses
-  compiled static Tailwind through the standalone CLI without Node.
-- Dynamic templates must escape untrusted values by context using an approved
-  template engine (Text::Xslate is preferred where compatible). No raw injection,
-  string-built HTML with untrusted values, JavaScript eval or unsafe innerHTML.
-  Starter layout slots are trusted static files only, not a general engine.
-- On mutation endpoints require server-side auth/authorization where relevant,
-  CSRF, typed input validation, method checks and consistent error responses.
-  Use parameterized DBI queries; migrations immutable, numbered, transactional
-  where possible, run separately from requests. Never apply against production
-  without explicit approval and recovery plan.
-- Use semantic HTML, keyboard UX, accessible labels and focus, server-rendered
-  meaningful content, per-page metadata, real status codes and canonical URLs.
+The version declaration supplies strictness; no redundant use strict or
+separate say/state imports. Signatures are the **only** generally permitted
+experimental feature. Use 5.26.3-compatible positional signatures for every
+new or substantively modified sub, method, constructor, lexical sub, callback
+and named coderef; use $class/$self, never @_ inside signatured subs.
+No later named-parameter syntax, native class, try/catch, infix isa, builtin::,
+smartmatch/given/when/refaliasing or global warning suppression. Check callers,
+arity, aliasing and dynamic dispatch before converting legacy signatures;
+formatting alone must not convert argument behavior.
+
+- **Namespaces:** one capitalized word per component or recognized uppercase
+  acronym. App::Auth::Routes, App::Model::Invoice::CSV,
+  App::Controller::Import::Catalogue. ImportInvoice is invalid. A module's
+  declared package exactly matches its lib-relative path and case. No
+  placeholder parent modules. Do not rename external modules or paths
+  unrelated to Perl module identity. Use the migration process in
+  CODING_STANDARDS.md before authorized renames; preserve route/template contracts.
+- snake_case methods, subs and variables; private helpers prefixed underscore.
+  Constants UPPER_SNAKE_CASE. Lexical variables/handles, explicit returns and
+  errors, conventional constructor or approved existing OO convention.
+  Avoid clever code, accidental mutation, globals and hidden state.
+- Every substantive module states its responsibility and has public POD.
+  Every created or modified function (including private helpers,
+  accessors, callbacks, tests and significant anonymous functions) has an
+  accurate adjacent explanatory comment or dedicated adjacent POD. Explain
+  contract, risk or rationale rather than narrating syntax.
+- The existing root .perltidyrc is authoritative and must not be changed
+  merely to satisfy a formatter. Four spaces, no tabs, right-side opening
+  braces, separate else/elsif lines, readable ~100-column target; one
+  statement per line, checked continuation indentation. Preserve payload
+  bytes, encoding, literals and operator precedence. Run exact-profile tidy
+  on confirmed first-party Perl only; no generic formatter on templates/SQL.
+- **Read CODING_STANDARDS.md before editing Perl** for canonical syntax,
+  OO, return/argument conventions, error handling, namespace audit,
+  migration and frontend examples. No later-Perl syntax or APIs.
+
+## Performance and dependencies (mandatory)
+
+Read docs/PERL_PERFORMANCE.md for the detailed Level 1 and Level 2 contract.
+For new/substantive changes apply Level 1: appropriate data structures,
+hash indexes for repeated lookups, early exit, hoist invariants, use references,
+avoid unnecessary allocations, one-pass loops where appropriate, bounded
+streaming, native Perl operations, bounded regex, no N+1 SQL or avoidable
+CGI startup. Preserve ordering, definedness, encoding, validation, arithmetic,
+transaction and security semantics. Consider Level 2 only where justified.
+Do not expand unrelated work into an optimization project or automate deeper
+manual tuning without authorization.
+
+Traditional CGI launches a fresh process per request; compare total elapsed
+time, CPU/memory and initialization, not only warm function microbenchmarks.
+Prefer dependency-free built-ins where equivalent. Core does not imply pure
+Perl or host availability; XS is neither inherently faster nor prohibited.
+Reuse approved dependencies, assess the full dependency tree, ABI and actual
+target interpreter, and use representative fresh-process evidence before
+adding an otherwise unloaded dependency for speed. No new non-core runtime
+dependency/XS build requirement solely for optimization without approval.
+Never replace vetted security primitives or edit framework internals to avoid XS.
+
+## Application, frontend and database boundaries
+
+- Keep CGI thin; request lifecycle, route/controller validation, pure domain
+  calculations, stores/persistence and rendering have separate responsibilities.
+  No per-request schema changes, persistent-worker assumptions, arbitrary
+  loading, redundant config parsing or business logic inside views/JS.
+  Preserve actual framework interfaces and established dependency injection.
+- **Only public/ is DocumentRoot.** Static resources live in public/assets/;
+  no second root assets folder. Keep lib/, conf/, database/, templates/,
+  script/, t/, docs/ and private runtime storage outside public/. Keep
+  executable CGI name, mode and project-specific deployment shebang. This
+  generic starter uses env perl; use the exact /usr/bin/perlml shebang when
+  a derived project's shared host explicitly requires it. Do not silently
+  switch its environment.
+- HTML5 Boilerplate foundation, Tailwind CDN in development or standalone
+  compiled CSS in production, HTMX and vanilla app.js. No Node/npm requirement
+  or extra JS frameworks. One authored stylesheet public/assets/css/app.css
+  contains theme tokens and shared rules. Optional generated Tailwind CSS is
+  not a second hand-authored stylesheet. Preserve approved UI and branding.
+  Four-space HTML/.tx/CSS; two-space JS/JSON per .editorconfig. No inline
+  executable JS, unsafe HTML, duplicate listeners or duplicated document shell.
+- Actual starter templates are trusted static HTML slots; never extend those
+  into untrusted rendering. For derived dynamic Perl projects prefer the
+  approved Text::Xslate TTerse .tx profile with {% %} delimiters (verify config),
+  shared layout/includes and autoescaping. Do not assume an installed framework.
+- Validate on the server, use current authenticated identity, scope every
+  tenant-sensitive query, protect all mutations with CSRF and authorization,
+  no mutation via GET. Use established cryptographic randomness, secure cookie
+  and session handling, bounded uploads/private paths and generic errors.
+  Robots/noindex are not access controls. Never expose secrets, live data,
+  session material or private source to an unapproved model or tools.
+- Stable numeric primary/foreign IDs, not display names. Where canonical
+  entity resolution is required, use centralized normalized owner/domain-scoped
+  identity (e.g. slug, external ID, barcode), explicit collision resolution
+  and uniqueness constraints. Preserve stable record IDs and historical
+  transactions, avoid delete/replace semantics or silent merges, retain
+  established versioning, archival and audit contracts. Use bound DBI,
+  reusable request-local connection, short transactions and ordered immutable
+  migrations; see docs/DATABASE.md and CODING_STANDARDS.md. Test on isolated
+  databases, never production.
 
 ## Work, verify, checkpoint
 
-1. Read only relevant files and documentation. Use targeted search, not whole
-   repository dumps. Keep routine tasks in the current model/session.
-2. Implement the requested scope completely, including tests and applicable
-   documentation. No TODO placeholders, invented APIs, partial implementations
-   or suppressed test failures.
-3. Run `perl scripts/verify.pl`; run perltidy on touched Perl files and relevant
-   security, browser, migration checks. On a real project run the suite on
-   Perl 5.26.3 as well as a supported newer Perl. Report tests actually run.
-4. Review the diff: regressions, boundaries, compatibility, error paths,
-   accessibility, dependencies, secrets and deployability. Use
-   `QA_CHECKLIST.md` as the release gate.
-5. Update `PROGRESS.md` at a meaningful milestone or before switching models.
-   Keep it short enough to reload instead of replaying the conversation.
-6. For high-risk changes, record a compact independent Codex review brief
-   (see docs/AI_WORKFLOW.md). Do not claim independent review unless performed.
+1. Read PROGRESS.md and relevant ARCHITECTURE.md, CODING_STANDARDS.md,
+   docs/PERL_PERFORMANCE.md, QA_CHECKLIST.md and domain docs; inspect current
+   interfaces, tests, templates, migration state and dependencies.
+2. Implement smallest complete scope, with documented function contracts,
+   approval for new dependencies, tests of success/failure and preserved
+   invariants; no unimplemented code or invented APIs.
+3. Run `perl script/verify.pl` and relevant tests, exact-profile tidy checks,
+   compatibility/security/route/template checks; use actual target Perl where
+   available. Validate namespace/path case, CGI mode/shebang, and formatting.
+   Compare complete diff; never lower tests, suppress errors or claim unrun
+   checks passed. Benchmark only where performance claims/design warrant.
+4. Update CONTEXT.md on verified architecture/schema/URL/host/critical contract
+   changes only; keep AGENTS stable. Update PROGRESS.md at meaningful milestones
+   or before switching models. Follow docs/AI_WORKFLOW.md for independent Codex
+   review. Do not claim independent review unless performed.
+5. Report changed files, exact commands, Perl/tool versions, source inventory
+   and exclusions when applicable, relevant tests/results, known exceptions,
+   unverified target/deployment/browser/dependency checks and remaining risks.
+   Preserve unrelated and framework code. No push/deploy/migration without consent.
 
-Never push, deploy, delete unrelated files, overwrite user changes, or run
-destructive commands without permission. If blocked, preserve completed work,
-record the exact blocker, and distinguish verified facts from assumptions.
+The repository is authoritative. Do not import another project's specific
+financial rules, routes, table names, branding or shebang as universal requirements.

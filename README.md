@@ -6,7 +6,8 @@ startup overhead, server-rendered HTML, Tailwind CSS and HTMX.
 
 **No Node.js, npm, external Perl runtime dependencies or database server
 are required for the starter.** Tailwind and HTMX load from pinned CDN URLs.
-The sample app is deliberately read-only and non-indexable.
+The sample app is deliberately read-only and non-indexable. The core-only
+App bootstrap is not Mojito; install a real framework only by project decision.
 
 ## Quick start
 
@@ -16,7 +17,7 @@ The sample app is deliberately read-only and non-indexable.
 
    ```sh
    perl -v
-   perl scripts/verify.pl
+   perl script/verify.pl
    ```
 
 3. Exercise the CGI without a web server:
@@ -35,7 +36,7 @@ The sample app is deliberately read-only and non-indexable.
    Root and /status are the working reference routes. Static resources bypass Perl.
 
    ```sh
-   chmod 755 public/index.cgi scripts/verify.pl scripts/build-css
+   chmod 755 public/index.cgi script/verify.pl script/build-css
    ```
 
 5. Optional local development tooling (requires CPAN access and cpanminus):
@@ -43,7 +44,7 @@ The sample app is deliberately read-only and non-indexable.
    ```sh
    cpanm --with-develop --installdeps .
    perltidy -b -bext=/ -pro=.perltidyrc lib/App/Web.pm
-   perlcritic --profile .perlcriticrc lib public/index.cgi scripts t
+   perlcritic --profile .perlcriticrc lib public/index.cgi script t
    ```
 
    The formatter and critic are development tools, not production runtime
@@ -55,7 +56,8 @@ The sample app is deliberately read-only and non-indexable.
 
 `templates/layouts/base.html` contains the common HTML5 Boilerplate-inspired
 layout and the pinned HTMX CDN reference. It loads the selected Tailwind partial,
-local `public/assets/css/theme.css`, `app.css` and `public/assets/js/app.js`.
+local `public/assets/css/app.css` (theme tokens and shared rules) and
+`public/assets/js/app.js`.
 The default `conf/app.json` selects CDN mode. The demo status link works with
 HTMX and falls back to normal navigation with JavaScript disabled.
 
@@ -64,7 +66,7 @@ production delivery mechanism. For production use the standalone Tailwind
 CLI (no Node/npm) to generate local static CSS:
 
 ```sh
-./scripts/build-css
+./script/build-css
 ```
 
 Then set `"asset_mode": "static"` in `conf/app.json` and verify/deploy the
@@ -78,7 +80,8 @@ security. HTMX remains CDN-pinned unless you choose to self-host it.
 | AGENTS.md | Binding rules for coding agents and people |
 | CONTEXT.md | Short always-relevant facts about your project |
 | ARCHITECTURE.md | Architecture and dependencies contract |
-| CODING_STANDARDS.md | Perl, web, SQL, naming and testing conventions |
+| CODING_STANDARDS.md | Exact Perl 5.26.3 signatures, namespace, comments, SQL and web conventions |
+| docs/PERL_PERFORMANCE.md | Mandatory Level 1, conditional Level 2 and fresh-process CGI dependency/XS policy |
 | DESIGN_SYSTEM.md | Tailwind theme and UI rules |
 | PROGRESS.md | Durable checkpoint when tasks or models change |
 | QA_CHECKLIST.md | Verification and release gates |
@@ -120,7 +123,9 @@ Create an empty remote and configure/push it yourself when ready. For a GitHub
 template repository, mark it as a template in the repository's settings.
 For a derived app, rename App if appropriate, record the actual mission,
 domain, host, data model and product decisions in CONTEXT.md and
-ARCHITECTURE.md, and update README. The starter is not a finished product.
+ARCHITECTURE.md, and update README. Record the chosen renderer, framework, database ownership,
+authentication/security model, actual migration command and deployment
+shebang. The starter is not a finished product.
 
 The project owner chooses the license for their own work. See
 [third-party notices](docs/THIRD_PARTY_NOTICES.md) for H5BP attribution and

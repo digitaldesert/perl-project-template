@@ -1,14 +1,15 @@
 package App::Web;
 
-use 5.026003;
-use strict;
+use 5.26.3;
 use warnings;
+use feature 'signatures';
+no warnings 'experimental::signatures';
 
 use File::Spec;
 use App::Files;
 
-sub new {
-    my ($class, %args) = @_;
+# Construct a request-local dispatcher with validated root and CSS delivery mode.
+sub new ($class, %args) {
 
     die 'Project root required' unless defined $args{root} && length $args{root};
     die 'Valid asset mode required' unless defined $args{asset_mode}
@@ -20,8 +21,8 @@ sub new {
     }, $class;
 }
 
-sub dispatch {
-    my ($self, $request) = @_;
+# Route a read-only request to a full page, fragment or HTTP error response.
+sub dispatch ($self, $request) {
 
     my $method = $request->{method} // '';
     my $path   = $request->{path} // '';
@@ -45,20 +46,20 @@ sub dispatch {
     return $self->_response('404 Not Found', $self->_error_page('404.html'));
 }
 
-sub _template {
-    my ($self, @parts) = @_;
+# Read a fixed, trusted template selected by application routing.
+sub _template ($self, @parts) {
     my $path = File::Spec->catfile($self->{root}, 'templates', @parts);
     return App::Files->read_bytes($path);
 }
 
-sub _error_page {
-    my ($self, $name) = @_;
+# Read a trusted public error page independently of renderer setup.
+sub _error_page ($self, $name) {
     my $path = File::Spec->catfile($self->{root}, 'public', 'errors', $name);
     return App::Files->read_bytes($path);
 }
 
-sub _page {
-    my ($self, $page) = @_;
+# Compose the trusted layout and metadata slots; never interpolate user data.
+sub _page ($self, $page) {
 
     # All names are selected by dispatch, never taken from user input.
     my $layout  = $self->_template('layouts', 'base.html');
@@ -79,8 +80,8 @@ sub _page {
     return $layout;
 }
 
-sub _response {
-    my ($self, $status, $body, @extra) = @_;
+# Build a single response with mode-specific CSP and required cache/privacy headers.
+sub _response ($self, $status, $body, @extra) {
 
     # Browser Tailwind inserts style elements. Static mode does not need this exception.
     my $style = $self->{asset_mode} eq 'cdn' ? "'self' 'unsafe-inline'" : "'self'";
@@ -105,8 +106,8 @@ sub _response {
     };
 }
 
-sub failure {
-    my ($class, $root) = @_;
+# Recover from startup/dispatch failure with a generic, dependency-free 500.
+sub failure ($class, $root) {
 
     my $body = eval {
         App::Files->read_bytes(File::Spec->catfile($root, 'public', 'errors', '500.html'));
@@ -120,14 +121,14 @@ sub failure {
     return $self->_response('500 Internal Server Error', $body);
 }
 
-sub emit {
-    my ($class, $response, $method, $handle) = @_;
+# Write CGI headers exactly once; suppress the body for HEAD requests.
+sub emit ($class, $response, $method, $handle) {
 
     binmode $handle, ':raw' or die "Cannot set CGI output mode: $!";
     print {$handle} "Status: $response->{status}\r\n" or die 'Cannot write CGI status';
-    my @headers = @{ $response->{headers} };
-    while (@headers) {
-        my ($name, $value) = splice @headers, 0, 2;
+    my $headers = $response->{headers};
+    for (my $index = 0; $index < @{$headers}; $index += 2) {
+        my ($name, $value) = @{$headers}[$index, $index + 1];
         print {$handle} "$name: $value\r\n" or die 'Cannot write CGI header';
     }
     print {$handle} "\r\n" or die 'Cannot write CGI header terminator';

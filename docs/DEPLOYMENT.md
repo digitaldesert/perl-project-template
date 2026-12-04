@@ -33,15 +33,21 @@ stacks, does not execute CGI without an appropriate CGI gateway.
    </Directory>
    ```
 
-   Do not globally grant access to the project parent. The shipped .htaccess
-   is a small CGI-aware adaptation of H5BP ideas, not an unmodified upstream
-   file. /status is explicitly routed; arbitrary URLs get server 404.
+   Do not globally grant access to the project parent. The shipped .htaccess preserves the supplied H5BP Apache Server Configs
+   v6.0.0 file and adds a small CGI-specific block. [Review the supplied H5BP
+   directives](https://github.com/h5bp/server-configs-apache) and possible
+   host restrictions, including mod_setenvif, mod_expires, mod_filter, security
+   headers and symlink options. /status is explicitly routed; arbitrary URLs
+   get server 404. Verify this in staging, not merely via CGI environment tests.
 3. Verify actual interpreter version and executable path. The checked-in CGI
    uses portable `#!/usr/bin/env perl`. Many hosts require an absolute CGI
    interpreter; if your HostArmada account specifically supplies
    `/usr/bin/perlml`, confirm its version and set that shebang on the deployed
    copy. Do not assume it exists on every host or on macOS. Preserve Unix LF
    endings. Configure Perl module paths according to host instructions.
+   In a derived Mojito project preserve the actual configured entrypoint
+   filename and shebang, environment and private config; do not assume the
+   generic App adapter is a Mojito application.
 4. Test locally with the target interpreter, optionally build static CSS
    using the standalone CLI and set asset_mode=static. Upload required
    project folders and public files preserving layout. Do not upload .git,
@@ -69,7 +75,7 @@ curl -i -H 'HX-Request: true' "$BASE/status"
 curl -I "$BASE/status"
 curl -i -X POST "$BASE/status"
 curl -i "$BASE/nonexistent"
-curl -i "$BASE/assets/css/theme.css"
+curl -i "$BASE/assets/css/app.css"
 curl -i "$BASE/robots.txt"
 curl -i "$BASE/conf/app.json"
 curl -i "$BASE/.git/config"
@@ -93,11 +99,15 @@ The server points 400/403/405 to 4xx, 404 to its own page; 500 to its own page,
 CGI supplies its own response status, cache policy and CSP. mod_headers
 adds security headers for static content. Test module availability:
 if mod_headers is absent, ask the host for equivalent static headers.
-Use one-hour caching on non-fingerprinted local assets; production can add
-content fingerprints and long-lived immutable caching. Never cache user
-specific HTML/fragments publicly. HTTPS redirects and HSTS belong in
-the reviewed host/domain config after TLS and subdomain behavior are verified.
-Do not add a blind HTTP-to-HTTPS redirect based on spoofable forwarded headers.
+The supplied H5BP mod_expires section defaults to a long lifetime for many
+static assets. Review this explicitly: use versioned/fingerprinted asset
+URLs or configure short caching for non-fingerprinted app.css/app.js. Never
+cache user-specific HTML/fragments publicly. The supplied HTTPS and non-www
+redirect rules are active and depend on HTTP_HOST, TLS and hosting topology;
+verify the host rejects unrecognized Host values, reverse-proxy TLS behavior,
+canonical hostname and ACME exceptions before launch. For a local HTTP-only
+site, use an approved local vhost/override rather than blindly deploying the
+production redirect rules. HSTS requires a separate reviewed domain decision.
 
 ## Rollback
 

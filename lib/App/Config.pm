@@ -1,15 +1,16 @@
 package App::Config;
 
-use 5.026003;
-use strict;
+use 5.26.3;
 use warnings;
+use feature 'signatures';
+no warnings 'experimental::signatures';
 
 use File::Spec;
 use JSON::PP qw(decode_json);
 use App::Files;
 
-sub load {
-    my ($class, $root) = @_;
+# Load and validate the non-secret asset configuration; throw on invalid input.
+sub load ($class, $root) {
 
     my $path = File::Spec->catfile($root, 'conf', 'app.json');
     my $data = decode_json(App::Files->read_bytes($path));
