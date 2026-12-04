@@ -1,0 +1,13 @@
+<section class="space-y-6">
+  <p class="text-sm font-semibold uppercase tracking-wide text-[color:var(--app-accent)]">Project bootstrap</p>
+  <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">Your Perl application is running.</h1>
+  <p class="max-w-prose text-lg text-[color:var(--app-muted)]">This starter uses Perl CGI, server-rendered HTML, Tailwind utilities and HTMX progressive enhancement. No Node.js installation is required.</p>
+  <div class="rounded-xl border border-[color:var(--app-border)] bg-white p-6">
+    <h2 class="text-xl font-semibold">Check the application</h2>
+    <p class="mt-2 text-[color:var(--app-muted)]">The link works with or without JavaScript.</p>
+    <a href="/status" hx-get="/status" hx-target="#status-result" hx-swap="innerHTML"
+       class="mt-4 inline-block rounded-lg bg-[var(--app-accent)] px-4 py-2 font-semibold text-white">Check status</a>
+    <div id="status-result" class="mt-4" aria-live="polite" aria-atomic="true"></div>
+  </div>
+  <noscript><p class="text-sm">JavaScript is disabled. Normal navigation remains available.</p></noscript>
+</section>

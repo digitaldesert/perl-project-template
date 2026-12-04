@@ -1,0 +1,3 @@
+/* SITE */
+Built with Perl CGI, HTML5, Tailwind CSS and HTMX.
+HTML-first, progressive enhancement; no Node runtime.

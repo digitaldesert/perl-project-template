@@ -1,0 +1,59 @@
+# Apache 2.4 / compatible shared hosting. H5BP-inspired minimal configuration.
+# DocumentRoot MUST point to public/, never the repository root.
+Options -Indexes +ExecCGI -MultiViews
+DirectoryIndex index.cgi
+AcceptPathInfo On
+
+<IfModule mod_mime.c>
+    AddHandler cgi-script .cgi
+    AddDefaultCharset UTF-8
+    AddType image/svg+xml .svg
+    AddType image/x-icon .ico
+    AddType application/javascript .js
+    AddType text/css .css
+    AddType application/manifest+json .webmanifest
+</IfModule>
+
+# Static files, errors and well-known files are handled directly by Apache.
+RewriteEngine On
+# Reject hidden path segments except the ACME /.well-known/ namespace.
+RewriteRule "(^|/)\.(?!well-known(?:/|$))" - [F,END]
+RewriteRule ^status/?$ index.cgi/status [END]
+
+ErrorDocument 400 /errors/4xx.html
+ErrorDocument 403 /errors/4xx.html
+ErrorDocument 404 /errors/404.html
+ErrorDocument 405 /errors/4xx.html
+ErrorDocument 500 /errors/500.html
+ErrorDocument 502 /errors/5xx.html
+ErrorDocument 503 /errors/5xx.html
+ErrorDocument 504 /errors/5xx.html
+
+# Deny sensitive filenames even if mistakenly copied into the public directory.
+<FilesMatch "(?i)^.*\.(?:bak|conf|ini|log|sql|sqlite3?|pem|key|pm|pl|t|md|env)$">
+    Require all denied
+</FilesMatch>
+<FilesMatch "^\.(?!well-known$)">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_headers.c>
+    # CGI supplies its own security headers, including its mode-specific CSP.
+    <FilesMatch "\.(?:html|css|js|svg|ico|png|txt|webmanifest)$">
+        Header always set X-Content-Type-Options "nosniff"
+        Header always set Referrer-Policy "strict-origin-when-cross-origin"
+        Header always set X-Frame-Options "DENY"
+    </FilesMatch>
+    <FilesMatch "\.html$">
+        Header always set Content-Security-Policy "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
+        Header always set X-Robots-Tag "noindex, nofollow"
+        Header always set Cache-Control "no-store"
+    </FilesMatch>
+    <FilesMatch "\.(?:css|js|svg|ico|png)$">
+        Header set Cache-Control "public, max-age=3600"
+    </FilesMatch>
+</IfModule>
+
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/css application/javascript application/json image/svg+xml
+</IfModule>

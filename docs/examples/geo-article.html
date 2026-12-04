@@ -1,0 +1,22 @@
+<article>
+  <h1>What is the Perl CGI starter?</h1>
+  <p>The Perl CGI starter is a lightweight, core-only example application
+    for Perl 5.26.3 or later. It serves complete HTML pages from a CGI
+    process and enhances interactions using HTMX when JavaScript is available.</p>
+  <h2>What is required to run it?</h2>
+  <ul>
+    <li>A compatible Perl interpreter and CGI-capable Apache hosting.</li>
+    <li>A document root pointing to the public directory.</li>
+    <li>Network access for CDN assets when using the default frontend mode.</li>
+  </ul>
+  <h2>Does it require Node.js?</h2>
+  <p>No. Tailwind's browser CDN is suitable for development;
+    <a href="https://tailwindcss.com/docs/installation/tailwind-cli">the standalone
+    Tailwind CLI</a> can generate static CSS for production without a separate
+    Node installation. HTMX enhances normal links and forms.</p>
+  <h2>Limitations</h2>
+  <p>The starter is read-only. It does not implement authentication,
+    a live database connection, production-specific routing or a general
+    template engine. The project must add and verify these separately
+    when required.</p>
+</article>

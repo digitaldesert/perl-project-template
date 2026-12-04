@@ -1,0 +1,8 @@
+# Standard Perl formatting: four spaces, no tabs, 100 columns.
+-i=4
+-ci=4
+-l=100
+-pt=2
+-bt=2
+-sbt=2
+-bbt=2

@@ -1,14 +1,33 @@
-/vendor
-/.vagrant
-phpunit.xml
-/Homestead.yaml
-/Homestead.json
-/after.sh
-/aliases
-/mysqldump.sql.gz
-/mysql_backup
-/postgres_backup
-/user-customizations.sh
-.phpunit.result.cache
-wsl-init.log
-.backup/*
+# Secrets and runtime state
+.env
+.env.*
+!.env.example
+conf/local.*
+conf/secrets/
+database/data/*
+!database/data/.gitkeep
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-wal
+*.sqlite3-shm
+var/
+logs/
+tmp/
+*.log
+*.pem
+*.key
+# Local tooling and generated files
+local/
+node_modules/
+cover_db/
+*.tdy
+*.bak
+*.swp
+*~
+.DS_Store
+.idea/
+.vscode/
+.opencode/cache/
+# Keep compiled Tailwind CSS tracked when preparing a static-CSS release.

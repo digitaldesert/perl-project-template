@@ -1,0 +1,158 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "opencode/flint-40b-free",
+  "default_agent": "build",
+  "agents": {
+    "title": {
+      "model": "opencode/flint-40b-free"
+    }
+  },
+  "instructions": [
+    "CONTEXT.md"
+  ],
+  "warming": false,
+  "compaction": {
+    "auto": true,
+    "background": false,
+    "buffer": "20%",
+    "keep": {
+      "tokens": 15000
+    }
+  },
+  "tool_output": {
+    "max_lines": 1000,
+    "max_bytes": 40960
+  },
+  "formatter": {
+    "perltidy": {
+      "command": [
+        "perltidy",
+        "-b",
+        "-bext=/",
+        "-pro=.perltidyrc",
+        "$FILE"
+      ],
+      "extensions": [
+        ".pm",
+        ".pl",
+        ".cgi",
+        ".t"
+      ]
+    }
+  },
+  "watcher": {
+    "ignore": [
+      "database/data/**",
+      "local/**",
+      "node_modules/**",
+      "cover_db/**",
+      "var/**"
+    ]
+  },
+  "permissions": [
+    {
+      "action": "external_directory",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "subagent",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git push *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git reset --hard *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git clean *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "rm *",
+      "effect": "ask"
+    },
+    {
+      "action": "read",
+      "resource": "*.env",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "*.env.*",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "*.env.example",
+      "effect": "allow"
+    },
+    {
+      "action": "read",
+      "resource": "conf/local.*",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "conf/secrets/*",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "database/data/*",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "*.pem",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "*.key",
+      "effect": "deny"
+    }
+  ],
+  "policies": [
+    {
+      "action": "provider.use",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "provider.use",
+      "resource": "opencode",
+      "effect": "allow"
+    }
+  ],
+  "commands": {
+    "checkpoint": {
+      "description": "Record a compact handoff and unfinished work",
+      "template": "Read PROGRESS.md and update it with objective, changed files, accepted decisions, tests actually run, blockers and exact next step. Keep it under 200 lines. Do not commit or push. $ARGUMENTS",
+      "subagent": false
+    },
+    "resume": {
+      "description": "Resume work from the project ledger",
+      "template": "Read AGENTS.md, CONTEXT.md, PROGRESS.md and git status; inspect only relevant files and run the smallest useful checks. Continue the recorded task within its existing scope. $ARGUMENTS",
+      "subagent": false
+    },
+    "verify": {
+      "description": "Run local verification and review the current diff",
+      "template": "Read QA_CHECKLIST.md, run perl scripts/verify.pl, inspect the current diff, report exact failures and tests not run. Do not expand scope or push. $ARGUMENTS",
+      "subagent": false
+    },
+    "handoff": {
+      "description": "Prepare a small evidence-based Codex review brief",
+      "template": "Read docs/AI_WORKFLOW.md and PROGRESS.md. Produce a concise review brief with goal, files, contracts, test results, concerns and remaining checks. Update PROGRESS.md. Do not send source code externally. $ARGUMENTS",
+      "subagent": false
+    }
+  }
+}
