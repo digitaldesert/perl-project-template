@@ -39,3 +39,4 @@ storage/
 database/*.db
 database/*.db-*
 __MACOSX/
+*.ERR

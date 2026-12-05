@@ -106,6 +106,16 @@ sub _response ($self, $status, $body, @extra) {
     };
 }
 
+# Use the normal emitter and a fixed response without configuration/template I/O.
+sub rejected ($class, $status) {
+
+    my $self = bless { asset_mode => 'static' }, $class;
+    my $body = '<!doctype html><html lang="en"><meta charset="utf-8">'
+        . '<title>Request rejected</title><h1>Request rejected</h1></html>';
+    my @extra = $status eq '405 Method Not Allowed' ? ('Allow', 'GET, HEAD') : ();
+    return $self->_response($status, $body, @extra);
+}
+
 # Recover from startup/dispatch failure with a generic, dependency-free 500.
 sub failure ($class, $root) {
 

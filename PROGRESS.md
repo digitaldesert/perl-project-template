@@ -44,3 +44,13 @@ deployment host, authentication, data identity, business invariants and first
 vertical slice. Update CONTEXT.md/ARCHITECTURE.md with verified choices.
 Run checks with target Perl and actual host. Save concise task/objective,
 changed files, tests, decisions, blockers and one next action at milestones.
+
+## CGI request-admission integration (2026-12-05)
+
+- Saved v3 archive baseline: 104 assertions passed.
+- Integrated CGI-first and defensive patterns, early request metadata
+  admission, and an Apache document-root ceiling. The sample remains GET/HEAD
+  only; the optional Tailwind helper and existing rewrite rules are preserved.
+- Perl 5.40.1: 132 main assertions and 44 standalone reference assertions
+  passed. No new runtime dependencies. Exact Perl 5.26.3, formatter profile,
+  real HTTP hosting configuration, and browser behavior were not verified.

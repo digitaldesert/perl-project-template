@@ -1,5 +1,7 @@
 # Architecture contract
 
+The CGI checks request metadata before loading application configuration or reading templates. See [CGI request admission](docs/CGI_REQUEST_ADMISSION.md).
+
 ## Identity and execution envelope
 
 This is a reusable application seed, not a framework distribution. It targets

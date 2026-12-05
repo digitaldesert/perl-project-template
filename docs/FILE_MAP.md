@@ -1,5 +1,7 @@
 # Repository file map
 
+`lib/App/RequestGuard.pm` defines the core-only CGI metadata limits. See [CGI request admission](CGI_REQUEST_ADMISSION.md) and the [pattern library](patterns/README.md).
+
 Every file has a purpose; no generated dependencies or runtime data are
 included. Root paths below are relative to the repository. Only public/
 is served by the web server.

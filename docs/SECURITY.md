@@ -1,5 +1,7 @@
 # Security baseline
 
+The active starter limits and remaining hosting checks are documented in [CGI request admission](CGI_REQUEST_ADMISSION.md).
+
 The template protects an introductory read-only app; it does not claim
 production-grade authentication, data storage or a completed threat model.
 Apply new controls before introducing their associated capabilities.

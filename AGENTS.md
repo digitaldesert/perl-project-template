@@ -140,6 +140,20 @@ Never replace vetted security primitives or edit framework internals to avoid XS
   migrations; see docs/DATABASE.md and CODING_STANDARDS.md. Test on isolated
   databases, never production.
 
+## CGI-first and defensive engineering
+
+All implementation, refactoring and reviews target fresh-process native CGI, Perl 5.26.3 and ordinary shared hosting. Correctness, security, portability and maintainability are mandatory. Minimize work per request; do not assume persistent processes or infrastructure.
+
+Before planning substantial changes, consult `docs/patterns/CGI_FIRST.md` and `docs/patterns/CGI_SECURITY.md`. For any CGI-facing change also consult `docs/patterns/CGI_REQUEST_LIMITS.md` and relevant patterns. Identify route and method contracts, existing reusable code, security boundary, resource budgets, direct/transitive dependency cost, initialization order, algorithms, queries/locks, filesystem/network work, caching, memory and concurrent request impact. Record material decisions and test plan; keep trivial changes proportionate. No unbounded operations or hidden architecture/dependency changes.
+
+Apply CGI-01 through CGI-30 and SEC-CGI-01 through SEC-CGI-16 where relevant. Static-first for public content; minimal bootstrap and fixed dispatch; reject invalid requests before expensive loading or parsing. Reuse request-local objects and DB connections; no per-process cross-request state. Avoid needless session writes, queries, subprocesses and runtime discovery. Apply suitable Level 1 optimizations; justify and verify Level 2; Level 3 remains manual approval only. Compare XS/pure Perl using whole-request measurements. No speculative claims.
+
+All routes need explicit methods, byte/field/complexity budgets and failure behavior. Read-only starter stays GET/HEAD; no POST, upload, decompression or other mutations enabled until authorized. Check `CONTENT_LENGTH` before reading `STDIN`, enforce trusted per-route byte ceilings, supported media/encoding and exact bounded reads; enforce parser limits before parsing. Preserve auth, CSRF, ownership, safe cookies, escaping, bound SQL, fixed dispatch and private storage. Reject excess with correct safe statuses, no side effects, no raw diagnostics. Limit query results, database waits, network I/O, logs, caches, uploads, expansion and external side effects. Never implement a homemade security primitive to improve speed.
+
+Require actual host body limits, slow-client handling, provider rate/concurrency protection and account budgets when available; document unavailable controls and release risk. No server/vhost-only directives in .htaccess. Do not assume IfModule makes a directive permitted. No application-level limiter based on process memory, unbounded state or sleep. Use trusted proxy configuration and durable, bounded atomic quotas where approved. No new infrastructure without explicit authorization.
+
+Before completion, verify normal/boundary/failure paths, no unauthorized side effects and cheap rejection without unnecessary services; test fresh CGI processes, exact target interpreter, and actual HTTP host semantics. For performance changes compare equivalent baselines, record measurements and limitations. For security changes record budgets, enforcement layer, abuse tests and provider gaps. Do not claim production readiness without required target validation. Read only applicable detailed patterns, not the entire library. Existing project standards and verified security constraints remain binding.
+
 ## Work, verify, checkpoint
 
 1. Read PROGRESS.md and relevant ARCHITECTURE.md, CODING_STANDARDS.md,

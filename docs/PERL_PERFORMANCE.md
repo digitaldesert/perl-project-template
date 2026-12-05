@@ -1,5 +1,7 @@
 # Perl CGI performance and dependency policy
 
+Use the [CGI-first patterns](patterns/CGI_FIRST.md) for material changes. The live admission check runs before configuration or template I/O, with no request-body reads.
+
 Design new and substantively modified first-party code for low CPU cost, bounded memory and low end-to-end request latency under traditional fresh-process CGI. Use proven Perl 5.26.3 techniques, not assumptions from newer Perl releases. Correctness, security, shared-host compatibility, existing interfaces, signatures, formatting and architectural boundaries take precedence over speculative speed gains. Apply Level 1 wherever relevant; adopt Level 2 where the stated conditions hold. Do not expand an unrelated task into a repository-wide optimization exercise. Deeper architectural or low-level tuning is reserved for separately authorized manual work.
 
 ## Level 1 — mandatory efficient implementation

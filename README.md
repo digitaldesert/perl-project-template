@@ -133,3 +133,13 @@ shebang. The starter is not a finished product.
 The project owner chooses the license for their own work. See
 [third-party notices](docs/THIRD_PARTY_NOTICES.md) for H5BP attribution and
 dependency documentation. Do not expose the repository root as a web directory.
+
+## CGI request protection
+
+The starter stays read-only: GET/HEAD accept no body, and ordinary POST
+(including HTMX POST) remains unsupported. The front controller validates
+CGI request metadata before opening configuration or rendering templates.
+Apache is configured with a 1 MiB ceiling; check that the actual hosting
+plan permits the directive and applies it on CGI requests. See
+[request admission and deployment checks](docs/CGI_REQUEST_ADMISSION.md)
+and the [engineering patterns](docs/patterns/README.md).

@@ -1,0 +1,15 @@
+# Apache / LiteSpeed and shared-host security
+
+CORE. Do not assume server permissions or Apache directive parity on LiteSpeed. Do not overwrite the template's .htaccess or bypass its current URL, CGI handler, ACME, HTTPS and security rules. Review the actual host and test a staging copy. A directive inside IfModule still may be forbidden by AllowOverride; a 500 is not a valid security fallback.
+
+| Control | Location in Apache 2.4 |
+| --- | --- |
+| LimitRequestBody | Server/vhost/directory/.htaccess; requires permitted override (All or explicit AllowOverrideList as applicable). |
+| LimitRequestLine, LimitRequestFields, LimitRequestFieldSize | Server/vhost only; ask provider (first/default vhost semantics may apply). |
+| RequestReadTimeout | Server/vhost only, mod_reqtimeout; ask provider. |
+| CGI idle/output timeout, CPU/RSS, worker/process limits | Provider/server configuration; verify exact handler/version, semantics and permissions. |
+| Rate/concurrency limiting, WAF | Provider/CDN or server-level integration; not a generic .htaccess guarantee. |
+
+See `../../template-integration/` for opt-in example snippets (outside public). The body ceiling is 1 MiB if uploads disabled, 10 MiB only for approved upload support; application enforces stricter per-route ceilings on a common front controller. Do not use a rewrite rule based only on client Content-Length as a substitute for the real body limit. The server may read/buffer some data before CGI; upstream controls must reject as early as possible. Server-side limits may return 4xx without invoking app. Ensure static error pages do not invoke Perl or recursively rewrite. Do not enable directory listing, server-status or debugging, or broad CGI execution in asset/upload directories. Serve only public/; lib, conf, migrations, storage, logs, backups, dotfiles and secrets outside. Verify actual handler prevents source download and scripts in uploads cannot execute. Verify CSP, nosniff, referrer policy, HTTPS and session-cookie flags as appropriate; HSTS only after HTTPS/subdomain policy verified. Trust Host and forwarded headers only under explicit configuration. Avoid rewriting all methods or ACME paths blindly.
+
+Ask provider to confirm patched Perl runtime, actual CGI limits, account memory/CPU/entry-process quotas, bandwidth, request buffering, request smuggling protections, ModSecurity/WAF, logs/rotation, origin protection and filesystem/SQLite behavior. Document unavailable capabilities and mitigations; no claim that .htaccess alone prevents DDoS. On Apache stage run configuration check where permitted AND actual requests for directory/htaccess semantics; on LiteSpeed validate its real implementation. Test valid navigation, static assets, GET/HEAD, unsupported methods, 413, error pages, private paths, HTTPS, uploads disabled and logs. Roll back if unexpected 500 or routing regression; do not silently drop required protection. Authority: [Apache core](https://httpd.apache.org/docs/2.4/mod/core.html), [mod_reqtimeout](https://httpd.apache.org/docs/2.4/mod/mod_reqtimeout.html), [security tips](https://httpd.apache.org/docs/2.4/misc/security_tips.html).

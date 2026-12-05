@@ -1,5 +1,7 @@
 # Deployment on CGI-capable hosting
 
+Before staging, verify the active 1 MiB document-root directive and provider protections in [CGI request admission](CGI_REQUEST_ADMISSION.md).
+
 ## Assumptions
 
 Apache 2.4.57+ compatible CGI (BNE rewrite flag), domain root, HTTPS configured by the host, and

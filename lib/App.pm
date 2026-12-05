@@ -5,7 +5,7 @@ use warnings;
 use feature 'signatures';
 no warnings 'experimental::signatures';
 
-use App::Config;
+use App::RequestGuard;
 use App::Web;
 
 # Construct the core-only CGI application using an explicit project home.
@@ -28,7 +28,13 @@ sub new ($class, %args) {
 sub run ($self) {
     my $method = $ENV{REQUEST_METHOD} // 'GET';
 
+    if (my $status = App::RequestGuard->rejection(\%ENV, $method)) {
+        App::Web->emit(App::Web->rejected($status), $method, \*STDOUT);
+        return;
+    }
+
     my $response = eval {
+        require App::Config;
         my $config = App::Config->load($self->{home});
         my $web = App::Web->new(
             root       => $self->{home},

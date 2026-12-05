@@ -17,7 +17,7 @@ sub read_project ($relative) {
     return App::Files->read_bytes(File::Spec->catfile($root, $relative));
 }
 
-my @modules = qw(lib/App.pm lib/App/Config.pm lib/App/Files.pm lib/App/Web.pm);
+my @modules = qw(lib/App.pm lib/App/Config.pm lib/App/Files.pm lib/App/RequestGuard.pm lib/App/Web.pm);
 for my $module (@modules) {
     my $source = read_project($module);
     my $package = $module;
@@ -30,7 +30,7 @@ for my $module (@modules) {
 }
 
 for my $file (qw(public/index.cgi script/verify.pl t/00-load.t t/01-web.t
-    t/02-config.t t/03-public.t t/04-cgi.t t/05-conventions.t)) {
+    t/02-config.t t/03-public.t t/04-cgi.t t/05-conventions.t t/06-request-admission.t)) {
     like(read_project($file), $preamble, "$file required Perl preamble");
 }
 
